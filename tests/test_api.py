@@ -4,9 +4,22 @@ Tests for the Credit Decision API.
 
 from fastapi.testclient import TestClient
 
+import pytest
+
 from app.api import app
+from app.rate_limit import limiter
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def clean_state(monkeypatch):
+    monkeypatch.delenv("CREDIT_API_KEYS", raising=False)
+    monkeypatch.delenv("CREDIT_API_REQUIRE_KEY", raising=False)
+    monkeypatch.delenv("CREDIT_API_RATE_LIMIT", raising=False)
+    limiter.reset()
+    yield
+    limiter.reset()
 
 GOOD_BORROWER = {
     "revolving_utilization": 0.5,
@@ -46,14 +59,14 @@ def test_health():
 
 
 def test_model_info():
-    response = client.get("/model-info")
+    response = client.get("/v1/model-info")
 
     assert response.status_code == 200
     assert response.json()["decision_threshold"] == 0.20
 
 
 def test_evaluate_good_borrower_is_approved():
-    response = client.post("/evaluate", json=GOOD_BORROWER)
+    response = client.post("/v1/evaluate", json=GOOD_BORROWER)
 
     assert response.status_code == 200
 
@@ -68,7 +81,7 @@ def test_evaluate_good_borrower_is_approved():
 
 
 def test_evaluate_risky_borrower_is_rejected():
-    response = client.post("/evaluate", json=RISKY_BORROWER)
+    response = client.post("/v1/evaluate", json=RISKY_BORROWER)
 
     assert response.status_code == 200
 
@@ -86,7 +99,7 @@ def test_evaluate_risky_borrower_is_rejected():
 
 def test_evaluate_respects_top_n():
     response = client.post(
-        "/evaluate",
+        "/v1/evaluate",
         params={"top_n": 5},
         json=GOOD_BORROWER,
     )
@@ -97,7 +110,7 @@ def test_evaluate_respects_top_n():
 
 def test_evaluate_rejects_invalid_input():
     response = client.post(
-        "/evaluate",
+        "/v1/evaluate",
         json={**GOOD_BORROWER, "age": 10},
     )
 
@@ -108,6 +121,6 @@ def test_evaluate_rejects_missing_field():
     payload = dict(GOOD_BORROWER)
     del payload["monthly_income"]
 
-    response = client.post("/evaluate", json=payload)
+    response = client.post("/v1/evaluate", json=payload)
 
     assert response.status_code == 422
