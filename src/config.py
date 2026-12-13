@@ -43,6 +43,15 @@ LOW_RISK_THRESHOLD = 0.20
 
 MEDIUM_RISK_THRESHOLD = 0.50
 
+# ==========================
+# Decision Threshold
+# ==========================
+# Probability at or above which a borrower is flagged as a likely
+# defaulter. Chosen by threshold optimization (see
+# src/threshold_optimizer.py and reports/benchmark_results.md).
+
+DECISION_THRESHOLD = 0.20
+
 # ==================================================
 # Business Rule Thresholds
 # ==================================================
