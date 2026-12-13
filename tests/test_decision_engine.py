@@ -27,6 +27,7 @@ alerts = check_credit_policy(borrower)
 decision = generate_decision(
     prediction,
     alerts,
+    explanations=[],
 )
 
 print("\n===== Decision Report =====")
