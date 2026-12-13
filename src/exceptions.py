@@ -9,7 +9,7 @@ class CreditRiskError(Exception):
     """
 
 
-class ModelNotFoundError(CreditRiskError):
+class ModelNotFoundError(CreditRiskError, FileNotFoundError):
     """
     Raised when the trained model
     cannot be located.
