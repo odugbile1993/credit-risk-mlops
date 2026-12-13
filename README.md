@@ -26,13 +26,13 @@
 <!-- Technology Badges -->
 
 <p>
-  <img src="https://img.shields.io/badge/Python-3.12-blue" />
+  <img src="https://img.shields.io/badge/Python-3.11%20to%203.13-blue" />
   <img src="https://img.shields.io/badge/scikit--learn-ML-orange" />
   <img src="https://img.shields.io/badge/CatBoost-Supported-green" />
   <img src="https://img.shields.io/badge/Gradient%20Boosting-Champion-success" />
   <img src="https://img.shields.io/badge/Explainability-SHAP-red" />
-  <img src="https://img.shields.io/badge/MLOps-Production-black" />
-  <img src="https://img.shields.io/badge/Status-Beta-yellow" />
+  <img src="https://img.shields.io/badge/API-FastAPI-black" />
+  <img src="https://img.shields.io/badge/Status-Prototype-yellow" />
 </p>
 
 </div>
@@ -55,7 +55,7 @@ Unlike traditional credit scoring systems that focus solely on prediction, this 
 
 to provide transparent, business-driven lending recommendations.
 
-The project is being developed as the foundation of the OpenFraudLabs AI platform.
+The project is being developed as the foundation of the OpenFraudLabs AI platform. The goal is an enterprise-grade credit decision API that lenders can integrate and pay for by usage. See the [Enterprise Roadmap](docs/enterprise_roadmap.md) for the path from this prototype to that product.
 
 # ⚡ Quick Start (Prototype v0.5.0)
 
@@ -65,10 +65,12 @@ The platform now runs end to end as a working prototype: a REST API and an inter
 
 ## 1. Install
 
+Requires **Python 3.11, 3.12 or 3.13**. Check with `python3 --version`. Newer versions (3.14+) may not have ready-made packages for the pinned libraries yet.
+
 ```bash
 git clone https://github.com/Odugbile1993/credit-risk-mlops.git
 cd credit-risk-mlops
-python -m venv venv && source venv/bin/activate
+python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 ```
 
@@ -151,6 +153,16 @@ python -m pytest
 ```
 
 > This is a prototype built on a public dataset. It is not intended for real lending decisions.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `command not found: python` | On macOS and Linux use `python3`. |
+| `Failed to build scikit-learn` or errors about `gfortran` | Your Python is too new. Install Python 3.12 (`brew install python@3.12` on macOS) and create the environment with `python3.12 -m venv venv`. |
+| `Read timed out` or `Failed to resolve pypi.org` | The connection dropped. Run `pip install --default-timeout=120 --retries 10 -r requirements.txt` again. |
+| Streamlit asks for an email on first run | Press Enter to skip. |
+| `command not found: streamlit` | The install did not finish, or the environment is not active. Run `source venv/bin/activate`. |
 
 # ✨ Current Capabilities
 
@@ -370,6 +382,18 @@ credit-risk-mlops/
 
 ✅ Production-ready Codebase
 ```
+
+# 🏢 Road to an Enterprise API
+
+The target is a hosted credit decision API that lenders integrate and pay for by usage. The full plan is in [docs/enterprise_roadmap.md](docs/enterprise_roadmap.md). In short:
+
+| Phase | Goal | Key work |
+|---|---|---|
+| 1. Secure hosted API | A pilot partner can call it safely | API keys, rate limits, HTTPS hosting, versioned and batch endpoints |
+| 2. Defensible decisions | Every decision can be reproduced and explained | Decision log, model versioning, calibration, fairness report |
+| 3. Fit to each customer | It works on the customer's own portfolio | Training on customer data, per-customer rules and thresholds |
+| 4. Reliable operations | It can be trusted in production | Monitoring, drift alerts, retraining, security and data protection |
+| 5. Commercial launch | A customer can sign up and pay | Dashboard, usage billing, sandbox, SLA and legal terms |
 
 # 🗺️ Development Roadmap
 
