@@ -57,6 +57,101 @@ to provide transparent, business-driven lending recommendations.
 
 The project is being developed as the foundation of the OpenFraudLabs AI platform.
 
+# ⚡ Quick Start (Prototype v0.5.0)
+
+The platform now runs end to end as a working prototype: a REST API and an interactive demo app on top of the decision engine.
+
+![Explainable Credit Decision Demo](docs/images/demo.png)
+
+## 1. Install
+
+```bash
+git clone https://github.com/Odugbile1993/credit-risk-mlops.git
+cd credit-risk-mlops
+python -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+```
+
+## 2. Run the demo app
+
+```bash
+streamlit run app/streamlit_app.py
+```
+
+Enter a borrower's details and get the probability of default, risk band, policy alerts, SHAP explanations and a lending recommendation.
+
+## 3. Run the API
+
+```bash
+uvicorn app.api:app --reload
+```
+
+Interactive docs: http://localhost:8000/docs
+
+| Endpoint | Method | What it does |
+|---|---|---|
+| `/health` | GET | Liveness check |
+| `/model-info` | GET | Model type, decision threshold and risk bands |
+| `/evaluate` | POST | Full decision report for one borrower |
+
+Example request:
+
+```bash
+curl -X POST http://localhost:8000/evaluate \
+  -H "Content-Type: application/json" \
+  -d '{
+    "revolving_utilization": 0.95,
+    "age": 45,
+    "past_due_30_59": 2,
+    "debt_ratio": 0.6,
+    "monthly_income": 3000,
+    "open_credit_lines": 8,
+    "times_90_days_late": 1,
+    "real_estate_loans": 1,
+    "past_due_60_89": 1,
+    "dependents": 1
+  }'
+```
+
+Example response (shortened):
+
+```json
+{
+  "recommendation": "Manual Review",
+  "approved": false,
+  "prediction": {
+    "prediction": 1,
+    "probability": 0.5094,
+    "risk_band": "High Risk"
+  },
+  "alerts": [],
+  "explanations": [
+    {
+      "feature": "90-Day Late Payments",
+      "contribution": 1.2315,
+      "direction": "Increase Risk",
+      "description": "Repeated serious delinquencies significantly increased the predicted default risk."
+    }
+  ]
+}
+```
+
+## 4. Run with Docker
+
+```bash
+docker build -t credit-decision-api .
+docker run -p 8000:8000 credit-decision-api
+```
+
+## 5. Run the tests
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+> This is a prototype built on a public dataset. It is not intended for real lending decisions.
+
 # ✨ Current Capabilities
 
 ## 🤖 Machine Learning
@@ -90,6 +185,11 @@ The project is being developed as the foundation of the OpenFraudLabs AI platfor
 
 ## ⚙️ MLOps
 
+- REST API (FastAPI)
+- Interactive Demo App (Streamlit)
+- Docker Image
+- Continuous Integration (GitHub Actions)
+- Input Validation
 - Modular Architecture
 - Reusable Components
 - Configuration Management
@@ -172,7 +272,9 @@ This demonstrates how decision policy optimization can generate significant busi
 ```text
 credit-risk-mlops/
 │
-├── app/                        # Future web application
+├── app/
+│   ├── api.py                  # FastAPI service
+│   └── streamlit_app.py        # Interactive demo app
 │
 ├── data/
 │   ├── raw/
@@ -192,7 +294,8 @@ credit-risk-mlops/
 │   ├── config.py
 │   ├── decision_engine.py
 │   ├── evaluation_service.py
-│   ├── explainer_service.py
+│   ├── explainability/
+│   │   └── explainer.py
 │   ├── feature_engineering.py
 │   ├── feature_mapper.py
 │   ├── metrics.py
@@ -201,11 +304,14 @@ credit-risk-mlops/
 │   ├── predictor.py
 │   ├── schemas.py
 │   ├── threshold_optimizer.py
-│   └── train.py
+│   ├── train.py
+│   └── validation.py
 │
 ├── tests/
 │
+├── Dockerfile
 ├── requirements.txt
+├── requirements-dev.txt
 │
 └── README.md
 ```
@@ -267,7 +373,7 @@ credit-risk-mlops/
 
 # 🗺️ Development Roadmap
 
-## ✅ Version 1.0 — Core Platform (Completed)
+## ✅ Version 1.0: Core Platform (Completed)
 
 - [x] Credit Risk Prediction Engine
 - [x] Gradient Boosting Model
@@ -284,7 +390,7 @@ credit-risk-mlops/
 
 ---
 
-## 🚧 Version 1.1 — Model Improvement (In Progress)
+## 🚧 Version 1.1: Model Improvement (In Progress)
 
 - [ ] Hyperparameter Optimization
 - [ ] Cross-Validation Pipeline
@@ -296,11 +402,12 @@ credit-risk-mlops/
 
 ---
 
-## 🚀 Version 2.0 — Production MLOps
+## 🚀 Version 2.0: Production MLOps (In Progress)
 
-- [ ] FastAPI REST API
-- [ ] Docker Support
-- [ ] CI/CD Pipeline
+- [x] FastAPI REST API
+- [x] Docker Support
+- [x] CI Pipeline (GitHub Actions)
+- [ ] Continuous Deployment
 - [ ] Model Versioning
 - [ ] MLflow Integration
 - [ ] Model Monitoring
@@ -310,11 +417,11 @@ credit-risk-mlops/
 
 ---
 
-## 🌐 Version 3.0 — OpenFraudLabs Platform
+## 🌐 Version 3.0: OpenFraudLabs Platform
 
-- [ ] Interactive Streamlit Dashboard
+- [x] Interactive Streamlit Demo App
 - [ ] Loan Portfolio Risk Dashboard
-- [ ] Real-time Credit Decision API
+- [x] Real-time Credit Decision API (prototype)
 - [ ] Explainable AI Dashboard
 - [ ] User Authentication
 - [ ] Admin Console

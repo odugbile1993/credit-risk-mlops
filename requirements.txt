@@ -1,9 +1,16 @@
+# Core
 joblib==1.5.3
-narwhals==2.23.0
 numpy==2.5.1
 pandas==3.0.3
-python-dateutil==2.9.0.post0
 scikit-learn==1.9.0
 scipy==1.18.0
-six==1.17.0
-threadpoolctl==3.6.0
+
+# Models and explainability
+catboost>=1.2
+shap>=0.46
+
+# API and demo app
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+streamlit>=1.40
