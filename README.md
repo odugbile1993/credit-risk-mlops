@@ -57,7 +57,7 @@ to provide transparent, business-driven lending recommendations.
 
 The project is being developed as the foundation of the OpenFraudLabs AI platform. The goal is an enterprise-grade credit decision API that lenders can integrate and pay for by usage. See the [Enterprise Roadmap](docs/enterprise_roadmap.md) for the path from this prototype to that product.
 
-# ⚡ Quick Start (Prototype v0.5.0)
+# ⚡ Quick Start (Prototype v0.6.0)
 
 The platform now runs end to end as a working prototype: a REST API and an interactive demo app on top of the decision engine.
 
@@ -90,17 +90,35 @@ uvicorn app.api:app --reload
 
 Interactive docs: http://localhost:8000/docs
 
-| Endpoint | Method | What it does |
-|---|---|---|
-| `/health` | GET | Liveness check |
-| `/model-info` | GET | Model type, decision threshold and risk bands |
-| `/evaluate` | POST | Full decision report for one borrower |
+| Endpoint | Method | API key | What it does |
+|---|---|---|---|
+| `/health` | GET | No | Liveness check |
+| `/v1/model-info` | GET | Yes | Model type, decision threshold and risk bands |
+| `/v1/evaluate` | POST | Yes | Full decision report for one borrower |
+| `/v1/evaluate/batch` | POST | Yes | Decision reports for up to 100 borrowers |
 
-Example request:
+### API keys
+
+Set keys as `client_name:key` pairs before starting the server:
 
 ```bash
-curl -X POST http://localhost:8000/evaluate \
+export CREDIT_API_KEYS="demo:$(python3 -c "import secrets; print('sk_' + secrets.token_urlsafe(32))")"
+export CREDIT_API_REQUIRE_KEY=1
+uvicorn app.api:app
+```
+
+Callers send their key in the `X-API-Key` header. If `CREDIT_API_KEYS` is not set, the API runs in open development mode with no key check. See `.env.example` for all settings.
+
+### Rate limits
+
+Each client may make 60 requests per minute by default (`CREDIT_API_RATE_LIMIT`). A batch counts one request per borrower. Over the limit, the API returns `429` with a `Retry-After` header.
+
+### Example request
+
+```bash
+curl -X POST http://localhost:8000/v1/evaluate \
   -H "Content-Type: application/json" \
+  -H "X-API-Key: YOUR_KEY" \
   -d '{
     "revolving_utilization": 0.95,
     "age": 45,
@@ -134,9 +152,34 @@ Example response (shortened):
       "direction": "Increase Risk",
       "description": "Repeated serious delinquencies significantly increased the predicted default risk."
     }
-  ]
+  ],
+  "request_id": "0b6c1c1e-5a53-4f0e-9a50-3f1b0c0f8a11",
+  "api_version": "v0.6.0"
 }
 ```
+
+Every response carries an `X-Request-ID` header. Send your own `X-Request-ID` to trace a call end to end.
+
+### Errors
+
+All errors share one format:
+
+```json
+{
+  "error": {
+    "code": "rate_limited",
+    "message": "Rate limit exceeded: 60 requests per minute",
+    "request_id": "0b6c1c1e-5a53-4f0e-9a50-3f1b0c0f8a11"
+  }
+}
+```
+
+| Status | Code | Meaning |
+|---|---|---|
+| 401 | `unauthorized` | Missing or invalid API key |
+| 422 | `invalid_request` | A field is missing or out of range |
+| 429 | `rate_limited` | Too many requests this minute |
+| 500 | `internal_error` | The decision could not be produced |
 
 ## 4. Run with Docker
 
@@ -286,6 +329,8 @@ credit-risk-mlops/
 │
 ├── app/
 │   ├── api.py                  # FastAPI service
+│   ├── security.py             # API key authentication
+│   ├── rate_limit.py           # Per-client rate limiting
 │   └── streamlit_app.py        # Interactive demo app
 │
 ├── data/
